@@ -58,6 +58,22 @@ npm start
 npm run build
 ```
 
+## GitHub Pages 배포 (React 화면 띄우기)
+
+지금처럼 Pages가 `main / (root)`를 바라보면 리포지토리 루트 파일(예: `README.md`)이 그대로 노출됩니다.  
+React 앱을 띄우려면 **빌드 산출물(`build/`)을 Pages 소스**로 배포해야 합니다.
+
+이 프로젝트는 `gh-pages` 배포 스크립트가 설정되어 있습니다.
+
+```bash
+npm run deploy
+```
+
+배포 후 GitHub에서 `Settings → Pages`를 아래처럼 바꿔주세요.
+
+- **Branch**: `gh-pages`
+- **Folder**: `/(root)`
+
 ## 기술 스택
 
 - React + Create React App (`react-scripts`)
