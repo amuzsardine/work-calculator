@@ -1,75 +1,64 @@
-# work-calculator
-근태 계산기
+# 근태 계산기 (`work-calculator`)
 
----
+엑셀 근태/근무시간 데이터를 업로드하면, **월말까지 남은 평일 기준으로 부족/초과 시간을 계산**하고 **하루당 조정 필요시간**(평균)을 보여주는 간단한 웹 앱입니다.
 
-# Getting Started with Create React App
+## 주요 기능
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+- **엑셀 업로드**: `.xlsx`, `.xls` (첫 번째 시트만 사용)
+- **월 누적 실근무시간**: 평일 + “마감된 날”만 합산
+- **월 누적 목표시간**: 평일 + “마감된 날” 기준으로 근태 유형(연차/반차/반반차)에 따라 목표시간을 합산
+- **부족/초과 시간(diff)**: 실근무시간 - 목표시간
+- **남은 근무일(remainingDays)**: 마지막 “마감된 날짜” 다음 날부터 월말까지 **주말 제외**
+- **하루 조정 필요시간(adjustmentPerDay)**: \(|diff| / remainingDays\) (분 단위, 내림)
 
-## Available Scripts
+## 입력 엑셀 형식
 
-In the project directory, you can run:
+앱은 헤더(컬럼명)를 키워드로 탐지합니다. 아래 중 하나라도 포함되면 해당 컬럼으로 인식합니다.
 
-### `npm start`
+- **날짜(date)**: `일자`, `날짜`, `date`, `근무일`
+- **근무시간(workHours)**: `근무시간`, `총근무`, `실근무`, `work time`, `hours`
+- **출근(start)**: `출근`, `시작`, `start`, `출근시간`, `시업`
+- **퇴근(end)**: `퇴근`, `종료`, `end`, `퇴근시간`, `종업`
+- **근태/유형(type)**: `근태`, `구분`, `사유`, `휴가`, `상태`, `근무유형`
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### 근무시간 파싱 규칙
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+`근무시간` 컬럼이 있으면 그 값을 우선 사용하고, 없거나 0이면 `출근`~`퇴근` 차이로 계산합니다.
 
-### `npm test`
+- **숫자**: 엑셀 시간 serial(1일=1) 또는 “시간” 숫자 입력을 모두 지원
+    - `<= 1`이면 `* 24시간`으로 간주
+    - `> 1`이면 “시간” 숫자로 간주
+- **문자열**: `9:30`, `9:30:00`, `9시간 30분` 같은 입력을 지원
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 근태(휴가) 인식
 
-### `npm run build`
+`근태/유형` 텍스트에 아래 키워드가 포함되면 자동 인식합니다.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- `연차` → 목표시간 0시간
+- `반차` → 목표시간 4시간
+- `반반차`, `반반` → 목표시간 7시간
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 계산 규칙(중요)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- **주말(토/일)**: 실근무/목표시간 계산에서 제외
+- **마감된 날(isClosedDay)**: 현재는 “근무시간이 있는 날(>0분)”만 마감으로 인정합니다.
+    - 근태만 있고 근무시간이 없는 날은 “미퇴근/미마감”으로 보고 계산에서 제외됩니다.
+- **남은 근무일**은 “마지막 마감일” 다음날부터 월말까지 **평일만** 카운트합니다.
 
-### `npm run eject`
+## 로컬 실행
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+npm install
+npm start
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## 빌드
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+npm run build
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## 기술 스택
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- React + Create React App (`react-scripts`)
+- 엑셀 파싱: `xlsx`
